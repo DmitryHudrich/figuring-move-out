@@ -7,11 +7,19 @@ public struct Counter has key {
     value: u64,
 }
 
+public fun create(ctx: &mut TxContext) {
+    transfer::share_object(Counter { id: object::new(ctx), value: 0 });
+}
+
+public fun value(counter: &Counter): u64 {
+    counter.value
+}
+
 public fun increment(counter: &mut Counter) {
     counter.value = counter.value + 1;
 }
 
-public fun reset(counter: &mut Counter) { counter.value = 0; }
+public(package) fun reset(counter: &mut Counter) { counter.value = 0; }
 
 #[test]
 fun test_counter() {
