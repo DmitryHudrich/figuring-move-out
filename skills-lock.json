@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "modern-move-syntax": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "003759362b9165951757f477b37cc75528d5ddfcb369b4f9d9e8e6d8c954b677",
+      "skillPath": "modern-move-syntax/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    },
+    "move-security": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "d780528df6a6ecaee31027205c09af77370a9bb8978e2a5395ab4106d3fd244f",
+      "skillPath": "move-security/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    },
+    "move-unit-testing": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "f82f77ac3c71e46d87dcfff9c7b9350b2739e09e81a4172ed3b379de694e1e73",
+      "skillPath": "move-unit-testing/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    },
+    "sui-build": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "ee91fb1bf8b64e35c5c6ef02ea8f91dcee492201eba99cb5026468436fda68ec",
+      "skillPath": "sui-build-test/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    },
+    "sui-move": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "515893687266179fc7304d4fe22b8e470bfa579a4d90a12e8225208efc59bdc0",
+      "skillPath": "sui-move/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    },
+    "sui-object-model": {
+      "commit": "e0b80b8dfa18c788d0866846d67864bf2407b653",
+      "computedHash": "a2dc78afc662fda4653d7d22edfbf10562d6e61c93dfa3962b899af518c196bd",
+      "skillPath": "object-model/SKILL.md",
+      "source": "MystenLabs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
