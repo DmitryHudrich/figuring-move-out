@@ -1,4 +1,4 @@
-module onchain::admin;
+module counter::admin;
 
 use sui::{coin::Coin, sui::SUI};
 
@@ -10,37 +10,37 @@ fun init(ctx: &mut TxContext) {
     transfer::transfer(AdminCap { id: object::new(ctx) }, ctx.sender());
 }
 
-public fun reset(_: &AdminCap, counter: &mut onchain::onchain::Counter) {
-    onchain::onchain::reset(counter)
+public fun reset(_: &AdminCap, counter: &mut counter::counter::Counter) {
+    counter::counter::reset(counter)
 }
 
 public fun withdraw(
     _: &AdminCap,
-    counter: &mut onchain::onchain::Counter,
+    counter: &mut counter::counter::Counter,
     ctx: &mut TxContext,
 ): Coin<SUI> {
-    onchain::onchain::withdraw(counter, ctx)
+    counter::counter::withdraw(counter, ctx)
 }
 
 #[test]
 fun admin_can_withdraw() {
     use sui::{coin, test_scenario as ts};
     use std::unit_test::destroy;
-    use onchain::onchain::{Self, Counter};
+    use counter::counter::{Self, Counter};
 
     let admin = @0xA;
     let mut s = ts::begin(admin);
     init(s.ctx());
 
     s.next_tx(admin);
-    onchain::create(s.ctx());
+    counter::create(s.ctx());
 
     s.next_tx(admin);
     let cap = s.take_from_sender<AdminCap>();
     let mut counter = s.take_shared<Counter>();
 
-    onchain::increment(&mut counter, coin::mint_for_testing<SUI>(100, s.ctx()));
-    onchain::increment(&mut counter, coin::mint_for_testing<SUI>(100, s.ctx()));
+    counter::increment(&mut counter, coin::mint_for_testing<SUI>(100, s.ctx()));
+    counter::increment(&mut counter, coin::mint_for_testing<SUI>(100, s.ctx()));
 
     let money = withdraw(&cap, &mut counter, s.ctx());
     assert!(money.value() == 200);

@@ -1,4 +1,4 @@
-module onchain::onchain;
+module counter::counter;
 
 use sui::{balance::{Self, Balance}, coin::Coin, event, sui::SUI};
 
