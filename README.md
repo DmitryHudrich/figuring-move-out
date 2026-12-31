@@ -8,6 +8,7 @@ An educational collection of small, self-contained examples in the [Move](https:
 | --- | --- |
 | [`counter`](counter) | A paid counter: shared objects, payments in SUI, an admin capability, events and unit tests |
 | [`vault`](vault) | A generic coin vault: type parameters, per-user accounting in a `Table`, deposits and withdrawals |
+| [`book`](book) | An order book: bids and asks kept in price-time priority in sorted vectors |
 
 Each example is a separate Move package in its own directory.
 
@@ -160,4 +161,73 @@ sui client ptb \
   --move-call $PACKAGE::vault::withdraw "<0x2::sui::SUI>" @$VAULT 100 \
   --assign money \
   --transfer-objects "[money]" @$(sui client active-address)
+```
+
+## Order book
+
+Anyone can create a book, and anyone can place bids and asks in it. The example covers only how orders are stored and sorted: it does not match orders, cancel them or move any coins.
+
+### Functions
+
+| Function | Who can call it | What it does |
+| --- | --- | --- |
+| `book::create_book` | anyone | Creates a shared `Book` with no orders |
+| `book::place_bid` | anyone | Inserts a buy order with the given price and size |
+| `book::place_ask` | anyone | Inserts a sell order with the given price and size |
+
+### How orders are sorted
+
+The best order on each side is the **last** element of its vector:
+
+| Side | Sorted by price | Best order (last element) |
+| --- | --- | --- |
+| `bids` | ascending | highest price |
+| `asks` | descending | lowest price |
+
+Among orders with the same price, the earlier one is closer to the end, so it has priority.
+
+### Concepts to look for
+
+- **Custom structs in vectors:** `Order` has only `store`, so it lives inside the `Book` object rather than as an object of its own.
+- **Ordered insertion:** each new order scans from the end of the vector and is placed with `vector::insert`. The cost grows with the number of orders.
+- **Order IDs:** one `next_id` counter numbers both bids and asks, starting at 1.
+- **Tests next to the code:** the unit tests are in `sources/book.move` and use `#[test_only]` helpers.
+
+### Try it on testnet
+
+Publish from the `book` directory:
+
+```sh
+sui client switch --env testnet
+sui client publish
+```
+
+From the output, save the package ID:
+
+```sh
+PACKAGE=0x...
+```
+
+Create a book, then save its object ID from the output:
+
+```sh
+sui client call --package $PACKAGE --module book --function create_book
+
+BOOK=0x...
+```
+
+Place a bid and an ask, each with a price and a size:
+
+```sh
+sui client call --package $PACKAGE --module book --function place_bid \
+  --args $BOOK 90 5
+
+sui client call --package $PACKAGE --module book --function place_ask \
+  --args $BOOK 110 3
+```
+
+Look at the stored orders:
+
+```sh
+sui client object $BOOK
 ```
