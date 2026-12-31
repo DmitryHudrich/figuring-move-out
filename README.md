@@ -7,6 +7,7 @@ An educational collection of small, self-contained examples in the [Move](https:
 | Example | What it shows |
 | --- | --- |
 | [`counter`](counter) | A paid counter: shared objects, payments in SUI, an admin capability, events and unit tests |
+| [`vault`](vault) | A generic coin vault: type parameters, per-user accounting in a `Table`, deposits and withdrawals |
 
 Each example is a separate Move package in its own directory.
 
@@ -96,4 +97,67 @@ Reset the counter (publisher only):
 ```sh
 sui client call --package $PACKAGE --module admin --function reset \
   --args $ADMIN_CAP $COUNTER
+```
+
+## Vault
+
+Anyone can create a vault for any coin type `T`. Anyone can deposit coins of that type into it, and later withdraw up to the amount they deposited. The vault has no admin.
+
+### Functions
+
+| Function | Who can call it | What it does |
+| --- | --- | --- |
+| `vault::create<T>` | anyone | Creates a shared `Vault<T>` with an empty balance |
+| `vault::deposit<T>` | anyone | Takes a `Coin<T>`, credits its value to the sender and emits `Deposited` |
+| `vault::withdraw<T>` | depositors | Takes `amount` from the sender's balance, emits `Withdrawn` and returns a `Coin<T>` |
+
+`withdraw` aborts with `EAddressHaventDeposited` if the sender has never deposited, and with `ENotEnoughMoney` if `amount` is more than their balance.
+
+### Concepts to look for
+
+- **Generics and `phantom`:** `Vault<T>` holds one coin type. `T` is `phantom` because no field stores a value of type `T` itself.
+- **Pooled funds, separate accounting:** all coins sit in one `Balance<T>`, and a `Table<address, u64>` records how much of it belongs to each address.
+- **Sender-based authorization:** unlike the counter's `AdminCap`, access here is decided by `ctx.sender()`.
+- **Composability:** `withdraw` returns the coin instead of transferring it, so the caller decides where it goes.
+
+### Try it on testnet
+
+Publish from the `vault` directory:
+
+```sh
+sui client switch --env testnet
+sui client publish
+```
+
+From the output, save the package ID:
+
+```sh
+PACKAGE=0x...
+```
+
+Create a vault for SUI, then save its object ID from the output:
+
+```sh
+sui client call --package $PACKAGE --module vault --function create \
+  --type-args 0x2::sui::SUI
+
+VAULT=0x...
+```
+
+Deposit 100 MIST, splitting it off the gas coin:
+
+```sh
+sui client ptb \
+  --split-coins gas "[100]" \
+  --assign payment \
+  --move-call $PACKAGE::vault::deposit "<0x2::sui::SUI>" @$VAULT payment.0
+```
+
+Withdraw it back to your address:
+
+```sh
+sui client ptb \
+  --move-call $PACKAGE::vault::withdraw "<0x2::sui::SUI>" @$VAULT 100 \
+  --assign money \
+  --transfer-objects "[money]" @$(sui client active-address)
 ```
